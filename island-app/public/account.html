@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My data · Island life simulator</title>
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<header class="top">
+  <a href="/" class="back">← Back to the island</a>
+  <span id="who"></span>
+</header>
+<main class="wrap">
+  <h1>My data</h1>
+  <p class="lead">Everything the game has recorded about you. Only you and the site's admins can see it.</p>
+  <section class="tiles">
+    <div class="tile"><b id="total">–</b><span>actions recorded</span></div>
+    <div class="tile"><b id="since">–</b><span>member since</span></div>
+  </section>
+  <div class="actions">
+    <button class="btn" id="download">Download all (JSON)</button>
+    <button class="btn danger" id="delete">Delete my account and data</button>
+  </div>
+  <h2>Recent actions</h2>
+  <table class="tbl"><thead><tr><th>When</th><th>Action</th><th>Details</th></tr></thead><tbody id="rows"><tr><td colspan="3">Loading…</td></tr></tbody></table>
+</main>
+<script src="/panel.js"></script>
+<script>
+(async () => {
+  const me = await getJSON('/api/me');
+  document.getElementById('who').textContent = me.login;
+  document.getElementById('since').textContent = new Date(me.since).toLocaleDateString();
+  const d = await getJSON('/api/me/events?limit=200');
+  document.getElementById('total').textContent = d.total.toLocaleString();
+  renderEvents(document.getElementById('rows'), d.events, false);
+
+  document.getElementById('download').onclick = async () => {
+    const all = await getJSON('/api/me/events?limit=5000');
+    const blob = new Blob([JSON.stringify({ user: me, ...all }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `island-data-${me.login}.json`; a.click();
+  };
+  document.getElementById('delete').onclick = async () => {
+    if (!confirm('Delete your account and every action recorded about you? This cannot be undone.')) return;
+    const r = await fetch('/api/me', { method: 'DELETE', credentials: 'same-origin' });
+    if (r.ok) location.href = '/login.html'; else alert('Could not delete. Please try again.');
+  };
+})();
+</script>
+</body>
+</html>

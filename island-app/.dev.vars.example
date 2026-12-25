@@ -1,0 +1,8 @@
+# Copy this file to .dev.vars for local development. Never commit .dev.vars.
+# From your GitHub OAuth app (github.com/settings/developers). For local use,
+# set its callback URL to http://localhost:8787/auth/callback
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+
+# 1 = show a "local test sign-in" button that skips GitHub. Only works on localhost.
+DEV_LOGIN=1

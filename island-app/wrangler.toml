@@ -1,0 +1,20 @@
+name = "island-sim"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+# The game, login, account and admin pages. The worker runs first so it can require sign-in.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "island-sim"
+# Replace with the id printed by `npx wrangler d1 create island-sim` before deploying.
+database_id = "73c0740d-2cdf-44c0-8a27-279a1baa48ae"
+
+[vars]
+# Comma-separated GitHub usernames that can open /admin.
+ADMIN_LOGINS = "Skrutz-Z"

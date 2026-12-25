@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Island life simulator</title>
+<link rel="icon" href="/logo.png">
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#13232e;
+    background:radial-gradient(1200px 700px at 30% 20%,#3f8f6b 0%,#1f5f6e 45%,#0b2f45 100%)}
+  .card{width:min(420px,92vw);padding:34px 30px 26px;border-radius:24px;background:rgba(240,246,249,.86);backdrop-filter:blur(18px);
+    box-shadow:0 30px 80px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5)}
+  .logo{display:block;width:180px;height:180px;margin:0 auto 18px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.3))}h1,.card>p{text-align:center}
+  h1{font-size:24px;margin:0 0 6px}
+  p{margin:0 0 18px;color:#3c5361;line-height:1.5;font-size:14.5px}
+  .gh{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 16px;border-radius:14px;border:0;
+    background:#13232e;color:#fff;font:600 15px inherit;text-decoration:none;cursor:pointer}
+  .gh:hover{background:#0a161e}
+  [hidden]{display:none!important}
+  .dev{display:block;text-align:center;margin-top:10px;font-size:13px;color:#2a6f80}
+  .err{background:#ffe1d6;color:#8a2c0d;padding:10px 12px;border-radius:12px;font-size:13.5px;margin-bottom:14px}
+  .notice{margin-top:20px;padding-top:16px;border-top:1px solid rgba(19,35,46,.12);font-size:12.5px;color:#4b616e;line-height:1.5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="logo" src="/logo.svg" alt="Island Life Simulator, by Shubh Nahar">
+  <h1 class="sr">Island life simulator</h1>
+  <p>Watch a stranded group grow into civilisations, and throw storms, monsters and miracles at them.</p>
+  <div class="err" id="err" hidden></div>
+  <a class="gh" href="/auth/login">
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    Sign in with GitHub
+  </a>
+  <a class="dev" id="dev" href="/auth/dev?login=tester" hidden>Local test sign-in (development only)</a>
+  <div class="notice">
+    <strong>What we record.</strong> While you play, we save the actions you take in the game (powers you use, what you add, weather, speed and scenario changes, and a short world summary each minute) together with your GitHub username and avatar. We only read your public GitHub profile. You can see, download or delete everything we hold under <em>My data</em> after signing in.
+  </div>
+</main>
+<script>
+  const e = new URLSearchParams(location.search).get('error');
+  if (e) { const el = document.getElementById('err'); el.hidden = false; const why = new URLSearchParams(location.search).get('reason') || ''; const MSG = { incorrect_client_credentials: 'the app\'s GitHub client secret is wrong', redirect_uri_mismatch: 'the callback URL in the GitHub app does not match', bad_verification_code: 'the sign-in code expired, please try again' }; el.textContent = e === 'state' ? 'Sign-in expired or was interrupted. Please try again.' : `GitHub sign-in failed${why ? ': ' + (MSG[why] || why) : ''}.`; }
+  fetch('/api/config').then(r => r.json()).then(c => { if (c.devLogin) document.getElementById('dev').hidden = false; }).catch(() => {});
+</script>
+</body>
+</html>

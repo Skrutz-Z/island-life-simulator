@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+.dev.vars
+# generated from ../index.html by npm run sync
+island-app/public/index.html

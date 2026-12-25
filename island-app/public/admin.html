@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Island life simulator</title>
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<header class="top">
+  <a href="/" class="back">← Back to the island</a>
+  <span>Admin dashboard · <label><input type="checkbox" id="auto" checked> auto-refresh</label></span>
+</header>
+<main class="wrap wide">
+  <h1>Player activity</h1>
+  <section class="tiles">
+    <div class="tile"><b id="sUsers">–</b><span>players</span></div>
+    <div class="tile"><b id="sActive">–</b><span>active in 24h</span></div>
+    <div class="tile"><b id="sEvents">–</b><span>actions recorded</span></div>
+    <div class="tile"><b id="sToday">–</b><span>actions in 24h</span></div>
+  </section>
+  <h2>Most used in the last 24 hours</h2>
+  <div class="bars" id="types"></div>
+  <div class="cols">
+    <section>
+      <h2>Players</h2>
+      <table class="tbl"><thead><tr><th>Player</th><th>Actions</th><th>Plays</th><th>Last seen</th></tr></thead><tbody id="users"></tbody></table>
+    </section>
+    <section>
+      <h2 id="feedTitle">Live feed · everyone</h2>
+      <div class="filters"><select id="typeF"><option value="">All actions</option></select><button class="btn sm" id="allBtn" hidden>Show everyone</button></div>
+      <table class="tbl"><thead><tr><th>When</th><th>Player</th><th>Action</th><th>Details</th></tr></thead><tbody id="feed"></tbody></table>
+    </section>
+  </div>
+</main>
+<script src="/panel.js"></script>
+<script>
+let userF = '', userName = '';
+async function load() {
+  const [s, u] = await Promise.all([getJSON('/api/admin/summary'), getJSON('/api/admin/users')]);
+  sUsers.textContent = s.users; sActive.textContent = s.active24h; sEvents.textContent = s.events.toLocaleString(); sToday.textContent = s.events24h.toLocaleString();
+  const max = Math.max(1, ...s.types24h.map(t => t.n));
+  types.innerHTML = s.types24h.map(t => `<div class="bar"><span>${esc(label(t.type))}</span><i style="width:${(t.n / max) * 100}%"></i><b>${t.n}</b></div>`).join('') || '<p class="muted">Nothing yet.</p>';
+  const known = new Set([...typeF.options].map(o => o.value));
+  for (const t of s.types24h) if (!known.has(t.type)) typeF.add(new Option(label(t.type), t.type));
+  users.innerHTML = u.users.map(p => `<tr class="click${String(p.id) === userF ? ' sel' : ''}" data-id="${p.id}" data-login="${esc(p.login)}">
+      <td class="pl">${p.avatar ? `<img alt="" src="${esc(p.avatar)}">` : ''}${esc(p.login)}</td><td>${p.events}</td><td>${p.plays}</td><td>${ago(p.last_seen)}</td></tr>`).join('');
+  await loadFeed();
+}
+async function loadFeed() {
+  const q = new URLSearchParams({ limit: 200 });
+  if (userF) q.set('user', userF);
+  if (typeF.value) q.set('type', typeF.value);
+  const d = await getJSON('/api/admin/events?' + q);
+  renderEvents(feed, d.events, true);
+}
+users.onclick = e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; userF = tr.dataset.id; userName = tr.dataset.login;
+  feedTitle.textContent = `Timeline · ${userName}`; allBtn.hidden = false; load(); };
+allBtn.onclick = () => { userF = ''; feedTitle.textContent = 'Live feed · everyone'; allBtn.hidden = true; load(); };
+typeF.onchange = loadFeed;
+load();
+setInterval(() => { if (auto.checked && !document.hidden) load(); }, 15000);
+</script>
+</body>
+</html>
